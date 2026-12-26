@@ -807,6 +807,9 @@ class DataFrameMixin:
         instruments = self._ts_get(time_series, "instruments")
         if instruments is not None:
             return instruments
+        # A flat observation can have a field with the same name as a wrapper.
+        if isinstance(time_series, dict) and "date" in time_series and "value" in time_series:
+            return time_series
         for attr in ("data", "series", "time_series"):
             value = self._ts_get(time_series, attr)
             if value is not None:

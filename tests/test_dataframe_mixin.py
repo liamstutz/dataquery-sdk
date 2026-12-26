@@ -158,6 +158,24 @@ def test_time_series_to_dataframe_reads_data_attr(df):
     assert pd.api.types.is_numeric_dtype(out["value"])
 
 
+@pytest.mark.parametrize("field", ["series", "data", "time_series"])
+def test_time_series_single_row_preserves_fields_named_like_wrappers(df, field):
+    row = {"date": "20241001", "value": "2.5", field: "ABC"}
+    expected = pd.DataFrame({"date": [pd.Timestamp("2024-10-01")], "value": [2.5], field: ["ABC"]})
+
+    pd.testing.assert_frame_equal(df.time_series_to_dataframe(row), expected)
+    pd.testing.assert_frame_equal(df.time_series_to_dataframe([row]), expected)
+    pd.testing.assert_frame_equal(df.time_series_to_dataframe({field: row}), expected)
+
+
+def test_time_series_single_row_preserves_missing_value(df):
+    row = {"date": "20241001", "value": None, "series": "ABC"}
+    out = df.time_series_to_dataframe(row)
+    assert out.loc[0, "series"] == "ABC"
+    assert out.loc[0, "date"] == pd.Timestamp("2024-10-01")
+    assert pd.isna(out.loc[0, "value"])
+
+
 def _nested_ts_response():
     return {
         "instruments": [
