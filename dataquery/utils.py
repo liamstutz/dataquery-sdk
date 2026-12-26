@@ -589,7 +589,7 @@ def split_date_range_into_chunks(
     chunk_days: int = DEFAULT_WRITTEN_RESEARCH_CHUNK_DAYS,
 ) -> List[Tuple[str, str]]:
     """Split an inclusive YYYYMMDD date range into fixed-size chunks."""
-    if chunk_days <= 0:
+    if isinstance(chunk_days, bool) or not isinstance(chunk_days, int) or chunk_days <= 0:
         raise ValidationError("chunk_days must be a positive integer")
 
     try:
@@ -602,12 +602,11 @@ def split_date_range_into_chunks(
         raise ValidationError("end_date must be on or after start_date")
 
     chunks: List[Tuple[str, str]] = []
-    cur = s
-    step = timedelta(days=chunk_days - 1)
-    while cur <= e:
-        chunk_end = min(cur + step, e)
-        chunks.append((cur.strftime("%Y%m%d"), chunk_end.strftime("%Y%m%d")))
-        cur = chunk_end + timedelta(days=1)
+    last_offset = (e - s).days
+    for offset in range(0, last_offset + 1, chunk_days):
+        chunk_start = s + timedelta(days=offset)
+        chunk_end = s + timedelta(days=min(offset + chunk_days - 1, last_offset))
+        chunks.append((chunk_start.strftime("%Y%m%d"), chunk_end.strftime("%Y%m%d")))
     return chunks
 
 

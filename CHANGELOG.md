@@ -77,4 +77,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.3.2] - 2026-10-08
 ### Fixed
 - `dataquery auth test` prints `Authentication successful.` on success instead of exiting silently
-
+## [Unreleased]
+### Fixed
+- Chunked downloads reject non-integer `chunk_days` and stop at the requested end date without overflowing the calendar

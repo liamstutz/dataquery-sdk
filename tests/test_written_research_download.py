@@ -30,6 +30,29 @@ def _make_zip(path: Path, members: dict) -> Path:
 
 
 # --------------------------------------------------------------------------- #
+# split_date_range_into_chunks
+# --------------------------------------------------------------------------- #
+@pytest.mark.parametrize("chunk_days", [0, -1, 1.5, True])
+def test_chunks_require_positive_integer(chunk_days):
+    with pytest.raises(ValidationError, match="chunk_days must be a positive integer"):
+        utils.split_date_range_into_chunks("20260201", "20260203", chunk_days)
+
+
+def test_chunks_stop_at_last_representable_date():
+    assert utils.split_date_range_into_chunks("99991229", "99991231", 2) == [
+        ("99991229", "99991230"),
+        ("99991231", "99991231"),
+    ]
+
+
+def test_chunks_cross_leap_day_with_partial_window():
+    assert utils.split_date_range_into_chunks("20240228", "20240301", 2) == [
+        ("20240228", "20240229"),
+        ("20240301", "20240301"),
+    ]
+
+
+# --------------------------------------------------------------------------- #
 # _split_into_monthly_ranges
 # --------------------------------------------------------------------------- #
 def _assert_covers(ranges, start, end):
